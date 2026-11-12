@@ -1,5 +1,17 @@
 # TolyTree
 
+## 源码中的桌面交互扩展（待发布）
+
+本仓库统一维护从产品侧回迁的通用能力，不依赖产品模型、数据库或国际化资源：
+
+- `TolyTreeV2` 增加 `controller`、`rowExtent`、`canDrag`，保留原有接口；展开动画遵循减少动画设置。
+- `TolyTreeItem` / `TolyTreeItemStyle` 统一行样式、展开入口、悬浮操作与即时单击/双击。
+- `TolyTreeNavigation` 提供分组导航、搜索及展开状态。
+- `TolyTreeEditController` / `TolyTreeEditField` / `TolyTreeNameEditor` 管理原位新建、重命名、异步保存与旧会话隔离；少量文案由宿主注入。
+- 右键菜单单独从 `package:tolyui_tree/toly_tree_menu.dart` 导入，业务自行提供菜单项和操作。
+
+当前新增能力尚未发布；产品通过本工作空间源码联调。合入说明见[设计记录](../../../docs/features/data/tree-merge/v1/desgin.md)。
+
 TolyTree 是 TolyUI 框架中的树形组件，用于展示具有层级关系的数据结构。组件支持节点展开收起、选中状态管理、异步加载子节点以及虚拟滚动等功能，适用于文件目录、组织架构、分类管理等场景。
 
 ## 特性

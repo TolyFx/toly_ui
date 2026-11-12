@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../toly_tree.dart';
 import 'toly_tree_v2_types.dart';
 import 'toly_tree_v2_row.dart';
+import 'toly_tree_animated_rows.dart';
 
 /// 面向桌面端、支持受控状态和完整行构建的第二代树组件。
 class TolyTreeV2<T> extends StatefulWidget {
@@ -16,6 +17,7 @@ class TolyTreeV2<T> extends StatefulWidget {
     this.onExpand,
     this.loadData,
     this.height,
+    this.controller,
     this.indent = 24,
     this.expandIcon,
     this.collapseIcon,
@@ -25,6 +27,7 @@ class TolyTreeV2<T> extends StatefulWidget {
     this.connectingLineColor,
     this.connectingLineWidth = 1,
     this.itemExtent = 32,
+    this.rowExtent,
     this.padding = EdgeInsets.zero,
     this.selectionMode = TolyTreeSelectionMode.single,
     this.expandedIds,
@@ -37,6 +40,7 @@ class TolyTreeV2<T> extends StatefulWidget {
     this.expandOnNodeTap = true,
     this.selectOnKeyboardNavigation = true,
     this.draggable = false,
+    this.canDrag,
     this.canDrop,
     this.onDrop,
     this.dragFeedbackBuilder,
@@ -61,6 +65,9 @@ class TolyTreeV2<T> extends StatefulWidget {
   /// 节点异步加载回调。
   final TolyTreeLoadData<T>? loadData;
 
+  /// 显式滚动入口，便于定位新建节点或恢复各页面的滚动位置。
+  final ScrollController? controller;
+
   /// 指定树高度；为空时使用父级约束。
   final double? height;
 
@@ -73,10 +80,10 @@ class TolyTreeV2<T> extends StatefulWidget {
   /// 展开状态图标。
   final Widget? collapseIcon;
 
-  /// 为保持 V1 接口一致而保留的动画时长。
+  /// 展开和收起的行高、淡入淡出动画时长。
   final Duration animationDuration;
 
-  /// 为保持 V1 接口一致而保留的动画曲线。
+  /// 展开和收起的动画曲线。
   final Curve animationCurve;
 
   /// 是否显示连接线。
@@ -90,6 +97,9 @@ class TolyTreeV2<T> extends StatefulWidget {
 
   /// 固定节点行高，用于虚拟列表定位。
   final double itemExtent;
+
+  /// 可选的节点行高，未指定时保持固定行高。
+  final TolyTreeRowExtent<T>? rowExtent;
 
   /// 列表内容边距。
   final EdgeInsetsGeometry padding;
@@ -126,6 +136,9 @@ class TolyTreeV2<T> extends StatefulWidget {
 
   /// 是否允许拖动树节点。
   final bool draggable;
+
+  /// 仅让业务允许的节点成为拖拽源。
+  final TolyTreeCanDrag<T>? canDrag;
 
   /// 业务侧放置规则。
   final TolyTreeCanDrop<T>? canDrop;
@@ -186,11 +199,17 @@ final class _TolyTreeV2State<T> extends State<TolyTreeV2<T>> {
       focusNode: _focusNode,
       autofocus: widget.autofocus,
       onKeyEvent: _handleKeyEvent,
-      child: ListView.builder(
+      child: TolyTreeAnimatedRows<T>(
+        rows: _visibleNodes,
+        controller: widget.controller,
         padding: widget.padding,
-        itemCount: _visibleNodes.length,
         itemExtent: widget.itemExtent,
-        itemBuilder: _buildItem,
+        rowExtent: widget.rowExtent,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : widget.animationDuration,
+        curve: widget.animationCurve,
+        itemBuilder: _buildVisibleItem,
       ),
     );
     final Widget tree = widget.draggable && widget.onDrop != null
@@ -254,8 +273,8 @@ final class _TolyTreeV2State<T> extends State<TolyTreeV2<T>> {
     }
   }
 
-  Widget _buildItem(BuildContext context, int index) {
-    final TolyTreeVisibleNode<T> visible = _visibleNodes[index];
+  Widget _buildVisibleItem(
+      BuildContext context, TolyTreeVisibleNode<T> visible) {
     return TolyTreeV2Row<T>(
       key: ValueKey<String>('toly_tree_v2_${visible.node.id}'),
       visible: visible,
@@ -270,7 +289,8 @@ final class _TolyTreeV2State<T> extends State<TolyTreeV2<T>> {
       onTap: () => _activateNode(visible.node),
       onToggleExpansion: () => _toggleExpansion(visible.node),
       onToggleSelection: () => _toggleSelection(visible.node),
-      draggable: widget.draggable,
+      draggable:
+          widget.draggable && (widget.canDrag?.call(visible.node) ?? true),
       canDrop: widget.canDrop,
       onDrop: widget.onDrop,
       dragFeedbackBuilder: widget.dragFeedbackBuilder,
@@ -282,7 +302,7 @@ final class _TolyTreeV2State<T> extends State<TolyTreeV2<T>> {
   void _activateNode(TreeNode<T> node) {
     _focusNode.requestFocus();
     setState(() => _focusedId = node.id);
-    if (widget.expandOnNodeTap && node.hasChildren) {
+    if (widget.expandOnNodeTap && node.isLeaf != true) {
       _toggleExpansion(node);
     }
     if (node.selectable) {

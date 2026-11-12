@@ -4,6 +4,8 @@ library;
 import 'package:flutter/material.dart';
 
 class TolyCheckBox extends StatefulWidget {
+  /// 选中、半选及悬浮边框的品牌色，默认保持原有蓝色。
+  final Color activeColor;
   final bool value;
   final Widget? label;
   final bool indeterminate;
@@ -15,6 +17,7 @@ class TolyCheckBox extends StatefulWidget {
   const TolyCheckBox({
     super.key,
     required this.value,
+    this.activeColor = Colors.blue,
     this.indeterminate = false,
     this.label,
     this.labelSpacing = 6,
@@ -75,7 +78,7 @@ class _TolyCheckBoxState extends State<TolyCheckBox> {
       height: widget.size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-          color: Colors.blue,
+          color: widget.activeColor,
           borderRadius: widget.borderRadius ??
               BorderRadius.circular(widget.size * 0.125)),
       child: Icon(
@@ -92,7 +95,7 @@ class _TolyCheckBoxState extends State<TolyCheckBox> {
       height: widget.size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-          color: Colors.blue,
+          color: widget.activeColor,
           borderRadius: widget.borderRadius ??
               BorderRadius.circular(widget.size * 0.125)),
       child: Container(
@@ -108,7 +111,7 @@ class _TolyCheckBoxState extends State<TolyCheckBox> {
     if (widget.onChanged == null) {
       borderColor = Color(0xffe4e7ed); // 禁用状态边框色
     } else {
-      borderColor = _hover ? Colors.blue : Color(0xffdcdfe6);
+      borderColor = _hover ? widget.activeColor : Color(0xffdcdfe6);
     }
 
     return Container(

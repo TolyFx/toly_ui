@@ -32,11 +32,7 @@ final class TolyTreeV2RootDropTarget<T> extends StatelessWidget {
   }
 
   bool _canAccept(DragTargetDetails<TreeNode<T>> details) {
-    return canDrop?.call(
-          details.data,
-          null,
-          TolyTreeDropPosition.inside,
-        ) ??
+    return canDrop?.call(details.data, null, TolyTreeDropPosition.inside) ??
         true;
   }
 
@@ -159,6 +155,8 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
     );
     return Draggable<TreeNode<T>>(
       data: widget.visible.node,
+      // 放置区按鼠标位置判定，不使用原节点左上角作为偏移后的锚点。
+      dragAnchorStrategy: pointerDragAnchorStrategy,
       feedback: _buildDragFeedback(context),
       childWhenDragging: Opacity(opacity: 0.42, child: row),
       child: row,
@@ -167,31 +165,28 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
 
   Widget _buildInteractiveRow(TolyTreeItemDetails<T> details) {
     return MouseRegion(
-      cursor: SystemMouseCursors.click,
+      // 自定义行负责自己的点击区域，外层只收集悬浮状态。
+      cursor: widget.itemBuilder == null
+          ? SystemMouseCursors.click
+          : MouseCursor.defer,
       onEnter: _handleEnter,
       onExit: _handleExit,
-      child: widget.itemBuilder?.call(context, details) ??
+      child:
+          widget.itemBuilder?.call(context, details) ??
           _buildCompatibleRow(details),
     );
   }
 
   bool _canAcceptDrop(DragTargetDetails<TreeNode<T>> details) {
     final TolyTreeDropPosition position = _resolveDropPosition(details.offset);
-    return widget.canDrop?.call(
-          details.data,
-          widget.visible.node,
-          position,
-        ) ??
+    return widget.canDrop?.call(details.data, widget.visible.node, position) ??
         details.data != widget.visible.node;
   }
 
   void _handleDragMove(DragTargetDetails<TreeNode<T>> details) {
     final TolyTreeDropPosition position = _resolveDropPosition(details.offset);
-    final bool accepted = widget.canDrop?.call(
-          details.data,
-          widget.visible.node,
-          position,
-        ) ??
+    final bool accepted =
+        widget.canDrop?.call(details.data, widget.visible.node, position) ??
         details.data != widget.visible.node;
     final TolyTreeDropPosition? nextPosition = accepted ? position : null;
     if (_dropPosition != nextPosition) {
@@ -229,10 +224,7 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
         _defaultDropPosition(localPosition, box.size);
   }
 
-  TolyTreeDropPosition _defaultDropPosition(
-    Offset localPosition,
-    Size size,
-  ) {
+  TolyTreeDropPosition _defaultDropPosition(Offset localPosition, Size size) {
     final double edge = size.height / 3;
     if (localPosition.dy < edge) {
       return TolyTreeDropPosition.above;
@@ -270,14 +262,24 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
   }
 
   Widget _buildDragFeedback(BuildContext context) {
-    final Widget? customFeedback =
-        widget.dragFeedbackBuilder?.call(context, widget.visible.node);
+    final Widget? customFeedback = widget.dragFeedbackBuilder?.call(
+      context,
+      widget.visible.node,
+    );
     if (customFeedback != null) {
       return customFeedback;
     }
+    final ThemeData theme = Theme.of(context);
+    // 预览挂到 Overlay 后会脱离节点的文字主题，必须显式提供默认样式。
+    final TextStyle labelStyle = theme.textTheme.bodySmall!.copyWith(
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
+      color: theme.colorScheme.onSurface,
+      decoration: TextDecoration.none,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(4),
         boxShadow: const <BoxShadow>[
           BoxShadow(color: Color(0x33000000), blurRadius: 8),
@@ -285,7 +287,15 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 120, maxWidth: 320),
-        child: widget.nodeBuilder(widget.visible.node),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: DefaultTextStyle(
+            style: labelStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: widget.nodeBuilder(widget.visible.node),
+          ),
+        ),
       ),
     );
   }
@@ -331,9 +341,9 @@ final class _TolyTreeV2RowState<T> extends State<TolyTreeV2Row<T>> {
         child: Center(
           child: details.isExpanded
               ? widget.collapseIcon ??
-                  const Icon(Icons.keyboard_arrow_down, size: 16)
+                    const Icon(Icons.keyboard_arrow_down, size: 16)
               : widget.expandIcon ??
-                  const Icon(Icons.keyboard_arrow_right, size: 16),
+                    const Icon(Icons.keyboard_arrow_right, size: 16),
         ),
       ),
     );

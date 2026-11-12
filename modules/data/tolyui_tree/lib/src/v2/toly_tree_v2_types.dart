@@ -8,6 +8,9 @@ enum TolyTreeSelectionMode { none, single, multiple }
 /// 树节点相对于目标节点的放置位置。
 enum TolyTreeDropPosition { above, inside, below }
 
+/// 按节点和层级指定行高，父节点可保持原有尺寸。
+typedef TolyTreeRowExtent<T> = double Function(TreeNode<T> node, int depth);
+
 /// V2 树节点点击回调。
 typedef TolyTreeNodeCallback<T> = void Function(TreeNode<T> node);
 
@@ -34,6 +37,9 @@ typedef TolyTreeCanDrop<T> = bool Function(
   TreeNode<T>? target,
   TolyTreeDropPosition position,
 );
+
+/// 判断一个节点是否允许作为拖拽源。
+typedef TolyTreeCanDrag<T> = bool Function(TreeNode<T> node);
 
 /// 树节点拖拽完成回调。
 typedef TolyTreeOnDrop<T> = void Function(TolyTreeDropResult<T> result);

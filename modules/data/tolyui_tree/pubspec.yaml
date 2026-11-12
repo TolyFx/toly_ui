@@ -9,12 +9,14 @@ repository: https://github.com/TolyFx/toly_ui/tree/main/modules/data/tolyui_tree
 
 environment:
   sdk: ^3.6.0
-  flutter: ">=1.17.0"
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
     sdk: flutter
   tolyui_check_box: 0.0.1+1
+  # 可选右键菜单入口使用纯 Flutter 菜单组件。
+  tolyui_menu: ^0.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
