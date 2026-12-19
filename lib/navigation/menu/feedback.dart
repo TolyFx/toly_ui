@@ -19,6 +19,11 @@ Map<String, dynamic> get feedbackMenus => {
           // 'icon': Icons.calculate_outlined,
         },
         {
+          'path': '/prompt_panel',
+          'label': 'PromptPanel',
+          'subtitle': '通用提示面板',
+        },
+        {
           'path': '/loading',
           'label': 'Loading',
           'tag': '新',

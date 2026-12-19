@@ -1,0 +1,28 @@
+class PromptPanelDemo1 extends StatelessWidget {
+  const PromptPanelDemo1({super.key});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TolyPromptPanel(
+          title: '开启消息通知',
+          description: '切到后台后，仍能及时收到新消息。\n通知可随时在系统设置里关闭。',
+          icon: const Icon(Icons.notifications_none_rounded),
+          primaryAction: TolyPromptAction(
+            label: '开启通知',
+            onPressed: () => _report(context, '点击了开启通知'),
+          ),
+          secondaryAction: TolyPromptAction(
+            label: '暂不开启',
+            onPressed: () => _report(context, '点击了暂不开启'),
+          ),
+          style: const TolyPromptPanelStyle(accentColor: Color(0xFF275FC4)),
+        ),
+      );
+
+  void _report(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+}

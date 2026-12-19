@@ -8,6 +8,10 @@
 - 包含原生能力的功能包可以作为 Workspace 中独立发布、按需引用的扩展包维护，但不得加入 `tolyui` 的 `dependencies`，也不得由 `lib/tolyui.dart` 聚合导出。
 - 原生扩展包应维护在 `../packages/` 等独立仓库中，不得集成进 `tolyui`；`quill_native_bridge` 等原生依赖是该边界的典型判定依据。
 
+## 交互样式
+
+- 通用组件不使用 Material 默认的点击水波纹或整行按压灰底，保留选中状态和键盘焦点提示。
+
 ## 变更验证
 
 - 修改 `modules/tolyui/pubspec.yaml` 后，必须检查 Flutter 生成的各平台插件注册文件；若仅修改聚合包就新增插件注册项，应视为违反聚合包边界。

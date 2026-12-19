@@ -110,6 +110,7 @@ RouteBase get widgetsRoute => ShellRoute(
                   _customRoute('tooltip'),
                   _customRoute('message'),
                   _customRoute('notification'),
+                  _customRoute('prompt_panel'),
                   _customRoute('loading'),
                   _customRoute('shortcuts'),
                 ]),

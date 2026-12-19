@@ -135,6 +135,7 @@ git push origin 'publish/tolyui_menu@0.1.1/tolyui@0.0.6'
 
 - **Message** - 消息提示
 - **Notification** - 通知
+- **PromptPanel** - 可嵌入页面或浮层的提示面板，支持可选复选项
 - **Loading** - 加载
 - **Tooltip** - 文字提示
 - **Popover** - 弹出框
