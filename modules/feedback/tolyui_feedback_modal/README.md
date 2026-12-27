@@ -22,6 +22,30 @@ dependencies:
 
 ## 基础用法
 
+### 可拖动底部抽屉
+
+使用 `showTolyBottomDrawer` 打开 `TolyBottomDrawer`。标题区负责调节抽屉高度，正文里的列表和其他手势可以独立工作。默认打开到可用高度的 70%，最高可展开到 85%。下拖到初始高度后继续拉动可关闭，短距离下拖会回弹。
+
+```dart
+showTolyBottomDrawer<void>(
+  context: context,
+  barrierColor: Colors.transparent,
+  builder: (BuildContext drawerContext) => TolyBottomDrawer(
+    header: ListTile(
+      title: const Text('处理记录'),
+      leading: CloseButton(onPressed: () => Navigator.pop(drawerContext)),
+    ),
+    child: ListView.builder(
+      itemCount: 20,
+      itemBuilder: (BuildContext context, int index) =>
+          ListTile(title: Text('记录 ${index + 1}')),
+    ),
+  ),
+);
+```
+
+通过 `initialExtent`、`maxExtent` 和 `minContentHeight` 控制高度，固定底栏传给 `footer`。可用 `backgroundColor`、`borderRadius` 和 `boxShadow` 调整外观。`isDismissible` 控制点击遮罩关闭，`dragToDismiss` 控制下拖关闭。
+
 ### 简单选择器
 
 ```dart
@@ -154,6 +178,18 @@ TolyMenuItem(
 | task | Task<T>? | 异步任务 |
 | content | Widget? | 自定义内容 |
 | loadingBuilder | WidgetBuilder? | 加载状态构建器 |
+
+## 页码选择
+
+```dart
+final TolyPageRange? range = await showTolyPageRangePicker(
+  context: context,
+  pageCount: 50,
+  initialInput: '1, 3-5, 8',
+);
+```
+
+指定页码支持单页和范围混输，重复页码会去重。内置键盘支持数字、逗号、范围连接符和退格。输入框右侧的「全部页」可填入完整范围，问号可展开输入说明。返回的 `indices` 从零开始，应用完整范围时为 `null`。关闭弹层时整个返回值为 `null`。
 
 ## 许可证
 

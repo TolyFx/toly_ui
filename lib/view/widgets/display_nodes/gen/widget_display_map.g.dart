@@ -140,6 +140,7 @@ Widget widgetDisplayMap(String key) {
     "NotificationDemo3" => const NotificationDemo3(),
     "PromptPanelDemo1" => const PromptPanelDemo1(),
     "PromptPanelDemo2" => const PromptPanelDemo2(),
+    "BottomDrawerDemo1" => const BottomDrawerDemo1(),
     "PopoverDemo1" => const PopoverDemo1(),
     "PopoverDemo2" => const PopoverDemo2(),
     "PopoverDemo3" => const PopoverDemo3(),

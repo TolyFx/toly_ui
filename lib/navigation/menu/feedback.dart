@@ -24,6 +24,11 @@ Map<String, dynamic> get feedbackMenus => {
           'subtitle': '通用提示面板',
         },
         {
+          'path': '/bottom_drawer',
+          'label': 'BottomDrawer',
+          'subtitle': '底部抽屉',
+        },
+        {
           'path': '/loading',
           'label': 'Loading',
           'tag': '新',
